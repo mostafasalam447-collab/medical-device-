@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Medical Devices Testing &amp; Calibration</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0a1628;--teal:#0e7490;--teal-light:#22d3ee;--red:#ef4444;--green:#10b981;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:var(--navy);min-height:100vh;overflow-x:hidden;padding-bottom:80px;}
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.18;animation:drift 12s ease-in-out infinite alternate;}
+.orb1{width:500px;height:500px;background:#0e7490;top:-100px;left:-100px;}
+.orb2{width:400px;height:400px;background:#0f766e;top:40%;right:-80px;animation-delay:3s;}
+.orb3{width:300px;height:300px;background:#1d4ed8;bottom:10%;left:20%;animation-delay:6s;}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(30px,40px) scale(1.08)}}
+.sticky{position:fixed;top:0;left:0;right:0;z-index:999;background:rgba(10,22,40,.92);backdrop-filter:blur(16px);border-bottom:1px solid rgba(14,116,144,.3);padding:10px 20px;}
+.sticky-inner{max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.pill{padding:5px 14px;border-radius:20px;font-size:.8em;font-weight:600;white-space:nowrap;}
+.pill-q{background:rgba(255,255,255,.1);color:#e2e8f0;border:1px solid rgba(255,255,255,.2);}
+.pill-c{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid #10b981;}
+.pill-w{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid #ef4444;}
+.pill-p{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid #f59e0b;}
+.prog-wrap{flex:1;background:rgba(255,255,255,.1);border-radius:8px;height:6px;min-width:60px;overflow:hidden;}
+.prog-fill{background:linear-gradient(90deg,var(--teal),var(--teal-light));height:100%;border-radius:8px;transition:width .5s;}
+#startScreen{position:relative;z-index:1;max-width:700px;margin:60px auto 0;padding:20px;}
+.start-card{background:rgba(255,255,255,.05);backdrop-filter:blur(20px);border:1px solid rgba(14,116,144,.4);border-radius:24px;padding:44px 40px;box-shadow:0 40px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1);}
+.cross-icon{font-size:3.5em;display:block;text-align:center;margin-bottom:14px;animation:pulse-icon 3s ease-in-out infinite;}
+@keyframes pulse-icon{0%,100%{transform:scale(1);filter:drop-shadow(0 0 15px rgba(34,211,238,.4))}50%{transform:scale(1.06);filter:drop-shadow(0 0 30px rgba(34,211,238,.8))}}
+.start-card h1{font-family:'Playfair Display',serif;font-size:2.2em;font-weight:900;color:#fff;text-align:center;margin-bottom:6px;}
+.subtitle{text-align:center;color:var(--teal-light);font-size:.95em;margin-bottom:4px;opacity:.85;}
+.by-line{text-align:center;color:#94a3b8;font-size:.9em;margin-bottom:26px;letter-spacing:.04em;}
+.by-line span{color:var(--teal-light);font-weight:700;}
+.section-label{color:#94a3b8;font-size:.8em;font-weight:600;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;}
+.filter-group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;}
+.filter-btn{padding:7px 16px;border-radius:20px;cursor:pointer;font-size:.85em;font-weight:500;transition:all .2s;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);color:#94a3b8;font-family:'DM Sans',sans-serif;}
+.filter-btn:hover{border-color:var(--teal-light);color:var(--teal-light);background:rgba(34,211,238,.08);}
+.filter-btn.active{background:linear-gradient(135deg,rgba(14,116,144,.5),rgba(34,211,238,.2));border-color:var(--teal-light);color:var(--teal-light);box-shadow:0 0 14px rgba(34,211,238,.2);}
+.start-info{color:#64748b;font-size:.9em;text-align:center;margin-bottom:22px;}
+.start-info span{color:var(--teal-light);font-weight:700;}
+.btn-start{width:100%;padding:16px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;font-size:1.1em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .25s;box-shadow:0 8px 30px rgba(14,116,144,.5);}
+.btn-start:hover{transform:translateY(-3px);box-shadow:0 14px 40px rgba(14,116,144,.6);}
+#quizWrapper{display:none;padding-top:75px;position:relative;z-index:1;}
+.sec-hdr{max-width:860px;margin:30px auto 4px;padding:0 18px;display:flex;align-items:center;gap:14px;}
+.sec-hdr .line{flex:1;height:1px;background:linear-gradient(90deg,rgba(14,116,144,.5),transparent);}
+.sec-hdr .line.r{background:linear-gradient(270deg,rgba(14,116,144,.5),transparent);}
+.sec-hdr .lbl{color:var(--teal-light);font-size:.78em;font-weight:700;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;background:rgba(14,116,144,.2);border:1px solid rgba(14,116,144,.4);padding:4px 14px;border-radius:20px;}
+.q-card{max-width:860px;margin:16px auto;padding:26px 30px;background:rgba(255,255,255,.97);border-radius:20px;box-shadow:0 8px 40px rgba(0,0,0,.3);border-left:5px solid rgba(14,116,144,.3);transition:border-color .35s;animation:slideIn .3s ease both;}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.q-card.answered-correct{border-left-color:var(--green);}
+.q-card.answered-wrong{border-left-color:var(--red);}
+.q-header{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.q-num{background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;min-width:36px;height:36px;padding:0 10px;border-radius:18px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.85em;flex-shrink:0;}
+.cat-tag{background:linear-gradient(135deg,#0e7490,#0891b2);color:#fff;padding:3px 12px;border-radius:20px;font-size:.72em;font-weight:600;}
+.type-tag{background:#f1f5f9;color:#475569;padding:3px 12px;border-radius:20px;font-size:.72em;font-weight:600;border:1px solid #cbd5e1;}
+.q-img{max-width:100%;border-radius:12px;margin-bottom:14px;border:1px solid #e2e8f0;display:block}
+.q-text{font-size:1.05em;font-weight:600;color:#0f172a;line-height:1.6;margin-bottom:16px;}
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opt{padding:12px 18px;border:2px solid #e2e8f0;border-radius:12px;cursor:pointer;font-size:.95em;text-align:left;background:#fff;color:#334155;transition:all .18s;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:10px;}
+.opt::before{content:attr(data-letter);width:28px;height:28px;border-radius:50%;background:#f1f5f9;border:2px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:.8em;font-weight:700;color:#64748b;flex-shrink:0;transition:all .18s;}
+.opt:hover:not(:disabled){border-color:var(--teal);background:#f0fdfa;transform:translateX(5px);}
+.opt:hover:not(:disabled)::before{background:var(--teal);border-color:var(--teal);color:#fff;}
+.opt.correct{border-color:var(--green);background:#f0fdf4;color:#065f46;font-weight:600;}
+.opt.correct::before{background:var(--green);border-color:var(--green);color:#fff;}
+.opt.wrong{border-color:var(--red);background:#fef2f2;color:#7f1d1d;}
+.opt.wrong::before{background:var(--red);border-color:var(--red);color:#fff;}
+.opt:disabled{cursor:default;}
+.q-feedback{margin-top:14px;padding:12px 16px;border-radius:12px;font-size:.88em;line-height:1.7;display:none;}
+.q-feedback.correct{background:#f0fdf4;border-left:4px solid var(--green);color:#065f46;}
+.q-feedback.wrong{background:#fef2f2;border-left:4px solid var(--red);color:#7f1d1d;}
+.submit-wrap{max-width:860px;margin:26px auto;text-align:center;padding:0 20px;}
+.btn-submit{padding:16px 70px;border:none;border-radius:14px;background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;font-size:1.1em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;box-shadow:0 8px 30px rgba(14,116,144,.5);}
+.btn-submit:hover{transform:translateY(-3px);}
+.btn-submit:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+#resultsBox{max-width:860px;margin:24px auto;padding:40px;background:rgba(255,255,255,.97);border-radius:24px;text-align:center;display:none;box-shadow:0 30px 80px rgba(0,0,0,.4);}
+#resultsBox h2{font-family:'Playfair Display',serif;color:var(--navy);font-size:2em;margin-bottom:8px;}
+.score-ring{width:160px;height:160px;margin:20px auto;position:relative;}
+.score-ring svg{transform:rotate(-90deg);}
+.ring-bg{fill:none;stroke:#e2e8f0;stroke-width:12;}
+.ring-fg{fill:none;stroke:url(#rg);stroke-width:12;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(.4,0,.2,1);}
+.score-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-center .big{font-size:2.4em;font-weight:900;color:var(--navy);font-family:'Playfair Display',serif;}
+.score-center .small{font-size:.8em;color:#64748b;}
+.result-msg{font-size:1.05em;color:#475569;margin:10px 0 24px;}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;}
+.stat-card{border-radius:16px;padding:16px 10px;}
+.stat-card.c{background:#f0fdf4;border:2px solid #10b981;}
+.stat-card.w{background:#fef2f2;border:2px solid #ef4444;}
+.stat-card.p{background:#fffbeb;border:2px solid #f59e0b;}
+.stat-card .num{font-size:2em;font-weight:900;font-family:'Playfair Display',serif;}
+.stat-card.c .num{color:#10b981;}.stat-card.w .num{color:#ef4444;}.stat-card.p .num{color:#f59e0b;}
+.stat-card .lbl{font-size:.8em;color:#64748b;margin-top:4px;}
+.btn-re,.btn-home{width:100%;padding:14px;border:none;border-radius:14px;font-size:1.05em;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;margin-bottom:10px;transition:all .2s;}
+.btn-re{background:linear-gradient(135deg,var(--teal),#0891b2);color:#fff;}
+.btn-home{background:#f1f5f9;color:#475569;}
+.btn-re:hover{transform:translateY(-2px);}.btn-home:hover{background:#e2e8f0;}
+.review-section{text-align:left;margin-top:24px;}
+.review-section h3{color:var(--navy);font-size:1.1em;margin-bottom:14px;font-family:'Playfair Display',serif;}
+.rev-item{padding:14px 16px;border-radius:12px;margin-bottom:10px;font-size:.88em;line-height:1.6;}
+.rev-item.wrong{background:#fef2f2;border-left:4px solid var(--red);}
+.rev-item .rt{font-weight:700;margin-bottom:5px;color:#1e293b;}
+.rev-item .exp{color:#64748b;font-size:.9em;margin-top:5px;}
+@media(max-width:600px){.start-card{padding:28px 20px}.start-card h1{font-size:1.7em}.q-card{padding:18px 14px;margin:12px 10px}#resultsBox{padding:24px 16px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg-orbs"><div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div></div>
+
+<div class="sticky" id="stickyBar" style="display:none">
+  <div class="sticky-inner">
+    <div class="pill pill-q" id="sNum">0/0</div>
+    <div class="pill pill-c" id="sC">✅ 0</div>
+    <div class="pill pill-w" id="sW">❌ 0</div>
+    <div class="pill pill-p" id="sP">📊 0%</div>
+    <div class="prog-wrap"><div class="prog-fill" id="sFill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div id="startScreen">
+  <div class="start-card">
+    <span class="cross-icon">🩺</span>
+    <h1>Medical Devices Testing &amp; Calibration</h1>
+    <p class="subtitle">Multimeters · Oscilloscopes · Patient Simulators · Infusion &amp; ESU Analyzers</p>
+    <p class="by-line">By <span>Mostafa Sallam</span></p>
+    <p class="section-label">اختر القسم</p>
+    <div class="filter-group" id="catGroup"></div>
+    <p class="start-info">عدد الأسئلة: <span id="qCount">0</span></p>
+    <button class="btn-start" onclick="startQuiz()">ابدأ الاختبار ▶</button>
+  </div>
+</div>
+
+<div id="quizWrapper">
+  <div id="cardsContainer"></div>
+  <div class="submit-wrap">
+    <button class="btn-submit" id="submitBtn" onclick="showResults()" disabled>عرض النتيجة 🎯</button>
+  </div>
+  <div id="resultsBox">
+    <h2>🎉 انتهى الاختبار!</h2>
+    <div class="score-ring">
+      <svg width="160" height="160" viewBox="0 0 160 160">
+        <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#0e7490"/><stop offset="100%" stop-color="#22d3ee"/></linearGradient></defs>
+        <circle class="ring-bg" cx="80" cy="80" r="64"/>
+        <circle class="ring-fg" id="ringFg" cx="80" cy="80" r="64" stroke-dasharray="402" stroke-dashoffset="402"/>
+      </svg>
+      <div class="score-center"><span class="big" id="rScore">0</span><span class="small">من <span id="rTotal">0</span></span></div>
+    </div>
+    <div class="result-msg" id="rMsg"></div>
+    <div class="stats-grid">
+      <div class="stat-card c"><div class="num" id="rC">0</div><div class="lbl">✅ صح</div></div>
+      <div class="stat-card w"><div class="num" id="rW">0</div><div class="lbl">❌ غلط</div></div>
+      <div class="stat-card p"><div class="num" id="rP">0%</div><div class="lbl">📊 النسبة</div></div>
+    </div>
+    <button class="btn-re" onclick="startQuiz()">🔄 إعادة الاختبار</button>
+    <button class="btn-home" onclick="goHome()">🏠 الرئيسية</button>
+    <div class="review-section" id="reviewDiv"></div>
+  </div>
+</div>
+
+<script>
+const L=['A','B','C','D'];
+const CATS={"mcq": "📝 Multiple Choice", "tf": "✔️ True / False", "match": "🔗 Matching"};
+const ALL_ORDER=["mcq", "tf", "match"];
+const PFX={"mcq":"Q","tf":"T/F ","match":"Match "};
+const TYPELBL={"mcq":"MCQ","tf":"True / False","match":"Matching"};
+const ALL=[
+{"cat": "mcq", "n": 1, "q": "…………………. is the process of verifying that a device is within the manufacturer’s specifications for certain measurement capabilities.", "opts": ["Testing", "Calibration", "General testing", "General calibration"], "c": 1, "exp": "الـ Calibration هي عملية التحقق من أن الجهاز يعمل ضمن مواصفات الشركة المصنعة لقدرات قياس معينة."},
+{"cat": "mcq", "n": 2, "q": "…………………. is not industry specific and is typically used for the measurement, analysis or simulation of a broad range of physical properties or component level troubleshooting.", "opts": ["General Test Equipment", "General Basic Equipment", "Test equipment", "Basic equipment"], "c": 0, "exp": "الـ General Test Equipment غير مخصصة لصناعة معينة، وتُستخدم لقياس وتحليل ومحاكاة مجموعة واسعة من الخصائص الفيزيائية أو لإصلاح الأعطال على مستوى المكونات."},
+{"cat": "mcq", "n": 3, "q": "…………………. is used to measure, test, analyze, control, calibrate, display and record data in a wide range of mechanical equipment testing situations.", "opts": ["Electrical equipment", "mechanical equipment", "electronic equipment", "a&c"], "c": 1, "exp": "الـ mechanical equipment تُستخدم للقياس والاختبار والتحليل والتحكم والمعايرة وعرض وتسجيل البيانات في مواقف اختبار المعدات الميكانيكية المختلفة."},
+{"cat": "mcq", "n": 4, "q": "………………… is used to create signals and capture responses from electronic devices under test (DUTs).", "opts": ["Electrical equipment", "mechanical equipment", "electronic equipment", "a&c"], "c": 3, "exp": "الإجابة a&c أي الـ Electrical equipment والـ electronic equipment، وكلاهما يُستخدم لتوليد الإشارات والتقاط استجابة الأجهزة الخاضعة للاختبار (DUTs)."},
+{"cat": "mcq", "n": 5, "q": "Ohmmeter measure ……………", "opts": ["Resistance", "Volt", "current", "Inductance"], "c": 0, "exp": "الـ Ohmmeter جهاز مخصص لقياس المقاومة (Resistance)."},
+{"cat": "mcq", "n": 6, "q": "A multi-meter or a multitester is a ………………….", "opts": ["Electrical equipment", "mechanical equipment", "electronic equipment", "a&c"], "c": 2, "exp": "الـ multimeter أو الـ multitester هو جهاز إلكتروني (electronic equipment) لقياس عدة كميات كهربية."},
+{"cat": "mcq", "n": 7, "q": "Typically for DMMs resolution levels of …………….. bits are generally used.", "opts": ["12", "18", "16", "20"], "c": 2, "exp": "الأجهزة الـ DMMs تستخدم عادةً دقة (resolution) مقدارها 16 bits."},
+{"cat": "mcq", "n": 8, "q": "When in this mode, the DMM sounds when two points are connected to each other.", "opts": ["continuity", "resistance", "volt", "current"], "c": 0, "exp": "في وضع الـ continuity يُصدر الـ DMM صوتًا عندما تكون نقطتان متصلتين كهربيًا ببعضهما."},
+{"cat": "mcq", "n": 9, "q": "Is the time required for the instrument to settle after the input has been switched.", "opts": ["settling time", "switch time", "signal measure time", "auto-zero time"], "c": 1, "exp": "الـ switch time هو الزمن اللازم كي يستقر الجهاز بعد تبديل المدخل (input)."},
+{"cat": "mcq", "n": 10, "q": "This is the basic time required to make the measurement itself.", "opts": ["settling time", "switch time", "signal measure time", "auto-zero time"], "c": 2, "exp": "الـ signal measure time هو الزمن الأساسي اللازم لإجراء القياس نفسه."},
+{"cat": "mcq", "n": 11, "q": "Once the value to be measured has been applied to the input, a certain time will be required for it to settle.", "opts": ["settling time", "switch time", "signal measure time", "auto-zero time"], "c": 0, "exp": "الـ settling time هو الزمن الذي تحتاجه القيمة المراد قياسها كي تستقر بعد تطبيقها على المدخل."},
+{"cat": "mcq", "n": 12, "q": "When auto-range is selected, or range changes are made, it is necessary to zero the meter to ensure accuracy.", "opts": ["settling time", "switch time", "signal measure time", "auto-zero time"], "c": 3, "exp": "الـ auto-zero time هو الزمن اللازم لعمل zero للجهاز عند اختيار auto-range أو تغيير المدى لضمان الدقة."},
+{"cat": "mcq", "n": 13, "q": "In some DMMs a calibration is periodically performed. This must be accounted for, especially where measurements are taken under automatic or computer control.", "opts": ["settling time", "switch time", "ADC calibration time", "auto-zero time"], "c": 2, "exp": "الـ ADC calibration time هو زمن المعايرة الدورية التي تُجرى في بعض أجهزة الـ DMMs ويجب احتسابه خاصةً في القياسات الآلية أو بالتحكم الحاسوبي."},
+{"cat": "mcq", "n": 14, "q": "Stands for alternating current (AC) in multi-meter symbols.", "opts": ["c&d", "squiggly line", "solid line", "dashed line"], "c": 1, "exp": "الخط المتعرج (squiggly line) هو رمز التيار المتردد (AC) على الـ multimeter."},
+{"cat": "mcq", "n": 15, "q": "You use these settings when you are measuring a circuit with direct current in multimeter symbols.", "opts": ["c&d", "squiggly line", "solid line", "dashed line"], "c": 0, "exp": "رمز التيار المستمر (DC) هو خط متصل (solid line) مع خط متقطع (dashed line)، أي الإجابة c&d."},
+{"cat": "mcq", "n": 16, "q": "Digital multimeter is used for _________", "opts": ["measuring a.c. and d.c. current, voltage and resistance", "measuring a.c. current and voltage", "measuring d.c. current and resistance", "measuring a.c. voltage and resistance"], "c": 0, "exp": "يُستخدم الـ Digital multimeter عادةً لقياس التيار والجهد والمقاومة في الـ a.c.، ويُستخدم أيضًا لقياس التيار والجهد والمقاومة في الـ d.c. على عدة مدى (ranges)."},
+{"cat": "mcq", "n": 17, "q": "Analog mulimeters require power supply.", "opts": ["True", "False"], "c": 1, "exp": "الـ Analog multimeters أقل تأثرًا بالضوضاء الكهربية ومشاكل العزل، ولذلك لا تحتاج إلى power supply."},
+{"cat": "mcq", "n": 18, "q": "Output of a digital multimeter is _________", "opts": ["mechanical", "optical", "electrical", "analog"], "c": 2, "exp": "الـ Digital multimeter يعطي إشارة كهربية (electrical) كخرج، ويُستخدم A/D converter للتحويل من analog إلى digital، ويمكن استخدامه للتوصيل بمعدات خارجية."},
+{"cat": "mcq", "n": 19, "q": "Basic building blocks of digital multimeter are _________", "opts": ["oscillator, amplifier", "diode, op amp", "rectifier, schmitt trigger", "A/D, attenuator, counter"], "c": 3, "exp": "عادةً يُفضَّل نوع dual slope integrating ADC في الـ multimeter، وهو يتكون أساسًا من عدة A/D converters ودوائر counter ودائرة attenuation."},
+{"cat": "mcq", "n": 20, "q": "Resistance is measured using _________", "opts": ["constant current source", "constant voltage source", "variable current source", "variable voltage source"], "c": 0, "exp": "تُقاس المقاومة في الـ digital multimeter باستخدام constant current source، حيث يمر تيار معلوم القيمة في المقاومة المجهولة ويُقاس هبوط الجهد عليها."},
+{"cat": "mcq", "n": 21, "q": "A multimeter is connected in a ………….. with the circuit component as which potential difference is to be measured", "opts": ["Parallel", "Series", "Series or parallel", "None of the above"], "c": 0, "exp": "لقياس فرق الجهد (potential difference) يُوصَّل الـ multimeter على التوازي (Parallel) مع المكون."},
+{"cat": "mcq", "n": 22, "q": "multimeter should have ………. resistance", "opts": ["Zero", "Very high", "Very low", "None of the above"], "c": 1, "exp": "يجب أن تكون مقاومة الـ multimeter عالية جدًا (Very high) حتى لا يسحب تيارًا من الدائرة ويؤثر على القياس."},
+{"cat": "mcq", "n": 23, "q": "The sensitivity of a multimeter is given in ……………..", "opts": ["Ω", "Amperes", "kΩ/V", "none of the above"], "c": 2, "exp": "تُقاس حساسية (sensitivity) الـ multimeter بوحدة kΩ/V."},
+{"cat": "mcq", "n": 24, "q": "Two multimeters A and B have sensitivities of 10 kΩ/V and 30 kΩ/V respectively. Then …………..", "opts": ["Multimeter A is more sensitive", "Multimeter B is more sensitive", "Both are equally sensitive", "None of the above"], "c": 1, "exp": "كلما زادت قيمة الـ kΩ/V زادت الحساسية، لذلك الـ Multimeter B (30 kΩ/V) أكثر حساسية من A (10 kΩ/V)."},
+{"cat": "mcq", "n": 25, "q": "The most accurate device for measuring voltage is ………….", "opts": ["Voltmeter", "Multimeter", "oscilloscope"], "c": 2, "exp": "الـ oscilloscope هو أدق جهاز لقياس الجهد (voltage)."},
+{"cat": "mcq", "n": 26, "q": "The horizontal plates of a oscilloscope are supplied with …………. to observe the waveform of signal.", "opts": ["Sinusoidal wave", "Cosine wave", "Sawtooth wave", "None of the above"], "c": 2, "exp": "يُغذَّى الـ horizontal plates في الـ oscilloscope بموجة sawtooth لمشاهدة شكل موجة الإشارة."},
+{"cat": "mcq", "n": 27, "q": "A oscilloscope is used to measure ………….", "opts": ["Voltage", "Frequency", "Phase", "All of above"], "c": 3, "exp": "يُستخدم الـ oscilloscope لقياس الجهد (Voltage) والتردد (Frequency) والطور (Phase)، أي كل ما سبق."},
+{"cat": "mcq", "n": 28, "q": "Oscilloscope gives __________", "opts": ["actual representation", "visual representation", "approximate representation", "incorrect representation"], "c": 1, "exp": "الـ Cathode Ray Oscilloscope يُستخدم كجهاز معملي عام، ويعطي تمثيلًا مرئيًا (visual representation) للإشارات المتغيرة مع الزمن، وهو جهاز مهم في تطوير الدوائر الإلكترونية."},
+{"cat": "mcq", "n": 29, "q": "Oscilloscope is __________", "opts": ["a ohmmeter", "an ammeter", "a voltmeter", "a multimeter"], "c": 2, "exp": "الـ Oscilloscope هو في الأساس voltmeter، ويعتمد على حركة مجموعة electronic gun بالنسبة لشاشة فلورية (fluorescent screen)، وتنتج الشاشة حركة النقطة المرئية."},
+{"cat": "mcq", "n": 30, "q": "Electron beam is deflected in __________", "opts": ["1 direction", "4 directions", "3 directions", "2 directions"], "c": 3, "exp": "يمكن انحراف electron beam في الـ oscilloscope في اتجاهين: الأفقي (x-direction) والرأسي (y-direction)، وبالتالي ينتج عرض ثنائي الأبعاد."},
+{"cat": "mcq", "n": 31, "q": "Oscilloscope is a __________", "opts": ["fast x-y plotter", "slow x-y plotter", "medium x-y plotter", "not a plotter"], "c": 0, "exp": "الـ oscilloscope هو في الأساس fast x-y plotter، ويمكن استخدام المحورين x و y لفهم تغير مقدار جهد بالنسبة لإشارة جهد أخرى."},
+{"cat": "mcq", "n": 32, "q": "Oscilloscope can’t display micro seconds time.", "opts": ["True", "False"], "c": 1, "exp": "الـ oscilloscope هو fast x-y plotter ويعرض الإشارات الدورية التي تكون فتراتها الزمنية في حدود بضع microseconds وحتى nanoseconds."},
+{"cat": "mcq", "n": 33, "q": "Screen is the heart of oscilloscope .", "opts": ["True", "False"], "c": 0, "exp": "الـ oscilloscope هو في الأساس Cathode Ray Tube الذي يولد electron beam ويسرّعه ويحرفه، ولذلك تُعد الشاشة قلب الـ oscilloscope."},
+{"cat": "mcq", "n": 34, "q": "Typically oscilloscope represents __________", "opts": ["current and time", "resistance and time", "voltage and time", "power and time"], "c": 2, "exp": "في الـ oscilloscope يمثل المحور الأفقي x-axis الزمن، ويمثل المحور الرأسي y-axis تغير مقدار إشارة الدخل، أي voltage and time."},
+{"cat": "mcq", "n": 35, "q": "Oscilloscope gives the visual representation of time varying signals. The display of the signal is", "opts": ["One dimensional", "Two dimensional", "Three dimensional", "Four dimensional"], "c": 1, "exp": "عرض الإشارة في الـ oscilloscope ثنائي الأبعاد (Two dimensional) لأن الـ electron beam ينحرف أفقيًا ورأسيًا."},
+{"cat": "mcq", "n": 36, "q": "Principally oscilloscope is a", "opts": ["Ammeter", "Voltmeter", "Wattmeter", "Watt-hour meter"], "c": 1, "exp": "الـ oscilloscope في الأساس هو Voltmeter."},
+{"cat": "mcq", "n": 37, "q": "The sweep generator of a oscilloscope is used to produce", "opts": ["Sinusoidal voltage for the horizontal deflection of electron beam", "Saw tooth voltage for the vertical deflection of electron beam", "Sinusoidal voltage for the vertical deflection of electron beam", "Saw tooth voltage for the horizontal deflection of electron beam"], "c": 3, "exp": "يولد الـ sweep generator جهد sawtooth للانحراف الأفقي (horizontal deflection) للـ electron beam."},
+{"cat": "mcq", "n": 38, "q": "Which part is called as heart of oscilloscope ?", "opts": ["Screen", "Sweep generator", "Trigger circuit", "Amplifier"], "c": 0, "exp": "الجزء الذي يُسمى قلب الـ oscilloscope هو الشاشة (Screen)."},
+{"cat": "mcq", "n": 39, "q": "The light emitted by the zinc silicate coated fluorescent screen of cathode ray tube is usually of", "opts": ["Green color", "Yellow color", "Blue color", "White color"], "c": 0, "exp": "الضوء المنبعث من الشاشة الفلورية المطلية بـ zinc silicate في الـ cathode ray tube يكون عادةً باللون الأخضر (Green)."},
+{"cat": "mcq", "n": 40, "q": "If the bombardment of electrons ceases i.e. when the signal becomes zero then the light emitted by the screen will", "opts": ["Disappear immediately", "Persist for some time then it will disappear", "Will not disappear at all", "None of these"], "c": 1, "exp": "عند توقف قصف الإلكترونات يستمر الضوء لبعض الوقت (persistence) ثم يختفي."},
+{"cat": "mcq", "n": 41, "q": "In terms of the division on screen, the voltage of the waveform in oscilloscope is", "opts": ["Average voltage", "RMS voltage", "Peak to peak voltage", "Maximum voltage"], "c": 2, "exp": "يُقرأ جهد الموجة بدلالة تقسيمات الشاشة في الـ oscilloscope على أنه Peak to peak voltage."},
+{"cat": "mcq", "n": 42, "q": "What is the main advantage of using a digital storage oscilloscope?", "opts": ["uses digital storage", "uses analog storage", "uses mixed mode storage", "uses disc storage"], "c": 0, "exp": "عيب الـ analog storage oscilloscope وهو طريقة التخزين غير الموثوقة تم التغلب عليه في الـ digital storage oscilloscope، الذي يستخدم تخزينًا رقميًا (digital storage) للذاكرة."},
+{"cat": "mcq", "n": 43, "q": "The memory of a digital storage oscilloscope is limited.", "opts": ["True", "False"], "c": 1, "exp": "في الـ digital storage oscilloscope يمكن للذاكرة تخزين البيانات للمدة المطلوبة دون تدهور، ويستخدم تقنيات معالجة إشارات معقدة عبر digital signal processing عالي السرعة."},
+{"cat": "mcq", "n": 44, "q": "The waveform is stored in _________", "opts": ["compressed form", "analog form", "digital form", "mixed form"], "c": 2, "exp": "تُخزَّن الموجة المراد دراستها في الـ digital storage oscilloscope بصورة رقمية (digital form)، حيث يتم تحويلها إلى digital وتخزينها في ذاكرة رقمية."},
+{"cat": "mcq", "n": 45, "q": "Power requirement is _________", "opts": ["low", "high", "medium", "zero"], "c": 0, "exp": "الطاقة التي تحتاجها الذاكرة في الـ digital storage oscilloscope قليلة (low)، ويمكن تغذيتها ببطارية صغيرة."},
+{"cat": "mcq", "n": 46, "q": "The stored image can be displayed _________", "opts": ["for a limited time", "for infinite time", "for zero time", "for an intermediate time"], "c": 1, "exp": "يمكن عرض الصورة المخزنة في الـ digital storage oscilloscope لوقت طويل غير محدود (infinite time) طالما أن تغذية الذاكرة الرقمية مستمرة دون انقطاع."},
+{"cat": "mcq", "n": 47, "q": "The analog signal is digitized using _________", "opts": ["D/A converter", "Oscillator", "A/D converter", "Rectifier"], "c": 2, "exp": "في الـ digital storage oscilloscope تُحوَّل الإشارة التناظرية إلى رقمية باستخدام A/D converter، وبعد الرقمنة يمكن تحميل الموجة على حاسوب وتحليلها."},
+{"cat": "mcq", "n": 48, "q": "How is the data displayed?", "opts": ["through a screen", "through a computer", "through an FPGA", "through a microprocessor"], "c": 3, "exp": "في الـ digital storage oscilloscope تُعرض البيانات بتمريرها عبر microprocessor يعالجها ثم يعرض الموجة على الشاشة."},
+{"cat": "mcq", "n": 49, "q": "A digital storage oscilloscope has _________", "opts": ["3 modes", "2 modes", "4 modes", "5 modes"], "c": 0, "exp": "يوجد في الـ digital storage oscilloscope ثلاثة أوضاع تشغيل (3 modes) وهي: Store وRoll وHold or Save."},
+{"cat": "mcq", "n": 50, "q": "A type of electronic test instrument that allows the observation of the change of an electrical signal over time, such that voltage and time describe a shape which is continuously graphed against a calibrated scale.", "opts": ["ECG", "DMM", "oscilloscope", "DVOM"], "c": 2, "exp": "الـ oscilloscope هو جهاز اختبار إلكتروني يسمح بملاحظة تغير الإشارة الكهربية مع الزمن، حيث يرسم الجهد والزمن شكلًا بيانيًا مستمرًا على مقياس معاير."},
+{"cat": "mcq", "n": 51, "q": "This is the attenuation or amplification of the signal. Use the volts/div control to adjust the amplitude of the signal to the desired measurement range.", "opts": ["Graticule", "vertical", "horizontal", "trigger"], "c": 1, "exp": "قسم الـ vertical هو المسؤول عن تخفيف أو تكبير الإشارة، ويُستخدم التحكم volts/div لضبط سعة الإشارة (amplitude) على مدى القياس المطلوب."},
+{"cat": "mcq", "n": 52, "q": "This is the time base. Use the sec/div control to set the amount of time per division represented", "opts": ["Graticule", "vertical", "horizontal", "trigger"], "c": 2, "exp": "قسم الـ horizontal هو الـ time base، ويُستخدم التحكم sec/div لضبط مقدار الزمن الذي يمثله كل تقسيم على الشاشة."},
+{"cat": "mcq", "n": 53, "q": "Used to stabilize a repeated signal or single event.", "opts": ["Graticule", "vertical", "horizontal", "trigger"], "c": 3, "exp": "الـ trigger يُستخدم لتثبيت (stabilize) الإشارة المتكررة أو الحدث المفرد على الشاشة."},
+{"cat": "mcq", "n": 54, "q": "A network of lines representing meridians and parallels, on which a map or plan can be represented, on the screen of an oscilloscope, used as a measuring scale or an aid in locating objects.", "opts": ["Graticule", "vertical", "horizontal", "trigger"], "c": 0, "exp": "الـ Graticule هي شبكة الخطوط على شاشة الـ oscilloscope وتُستخدم كمقياس للقياس أو للمساعدة في تحديد مواضع الأشياء."},
+{"cat": "mcq", "n": 55, "q": "…………………. is the modeling of the human physiology such as vital signs, clinical signs and symptoms.", "opts": ["ECG", "patient", "patient simulator", "Spo2"], "c": 2, "exp": "الـ patient simulator هو نمذجة لفسيولوجيا الإنسان مثل vital signs والعلامات والأعراض السريرية."},
+{"cat": "mcq", "n": 56, "q": "Function of ECG ………………….", "opts": ["Control heart signals", "show heart signals", "silence heart signals", "create heart signals"], "c": 1, "exp": "وظيفة جهاز الـ ECG هي عرض (show) إشارات القلب."},
+{"cat": "mcq", "n": 57, "q": "All ……………… simulations are grouped into related wave groups.", "opts": ["Arrhythmias simulation", "Pacemaker", "Normal Sinus Rhythm simulation", "a&c"], "c": 0, "exp": "جميع محاكاة الـ Arrhythmias simulation مجمَّعة في مجموعات موجات متقاربة."},
+{"cat": "mcq", "n": 58, "q": "………………… can adjust the amplitude of all TV Paced waveforms", "opts": ["Arrhythmias simulation", "Pacemaker", "Normal Sinus Rhythm simulation", "a&c"], "c": 1, "exp": "الـ Pacemaker هو الذي يمكنه ضبط سعة (amplitude) جميع موجات الـ TV Paced."},
+{"cat": "mcq", "n": 59, "q": "Cardiac output measurement devices that use different techniques are", "opts": ["Fick dye injection", "Doppler ultrasonography", "Bio-impedance", "a,b&C"], "c": 3, "exp": "أجهزة قياس الـ cardiac output تستخدم تقنيات مختلفة منها Fick dye injection وDoppler ultrasonography وBio-impedance، أي a,b&c."},
+{"cat": "mcq", "n": 60, "q": "Before you do a pressure leak test on a monitor, do the pressure leak test ………………….", "opts": ["without monitor", "with monitor", "with the nurse", "a&c"], "c": 0, "exp": "قبل إجراء pressure leak test على الـ monitor يجب إجراء الاختبار أولًا بدون الـ monitor (without monitor)."},
+{"cat": "mcq", "n": 61, "q": "When you put the oximeter sensor on the artificial finger, make sure the red LEDs (light emitting diodes) are ……………. the bottom.", "opts": ["off", "in", "at", "on"], "c": 3, "exp": "عند وضع حساس الـ oximeter على الإصبع الصناعي يجب التأكد من أن الـ red LEDs في وضع on على الجزء السفلي (the bottom)."},
+{"cat": "mcq", "n": 62, "q": "You can ……………… the degree of oxygen saturation in Spo2 parameters", "opts": ["raise only", "lower only", "raise or lower", "no answer"], "c": 2, "exp": "يمكنك رفع أو خفض (raise or lower) درجة تشبع الأكسجين في معاملات الـ SpO2."},
+{"cat": "mcq", "n": 63, "q": "You can test SpO2 under……………….. light", "opts": ["white", "red", "yellow", "any"], "c": 3, "exp": "يمكن اختبار الـ SpO2 تحت أي (any) نوع من الإضاءة."},
+{"cat": "mcq", "n": 64, "q": "Some simulators …………… test Massimo Rainbow SpO2.", "opts": ["can’t", "can", "always", "no correct answer"], "c": 1, "exp": "بعض الـ simulators تستطيع (can) اختبار Massimo Rainbow SpO2."},
+{"cat": "mcq", "n": 65, "q": "The manufacturer must be known before you do a pulse oximeter test, optically through an ………………..", "opts": ["real leg", "real finger", "artificial finger", "artificial leg"], "c": 2, "exp": "يجب معرفة الشركة المصنعة قبل اختبار الـ pulse oximeter بصريًا (optically) من خلال إصبع صناعي (artificial finger)."},
+{"cat": "mcq", "n": 66, "q": "Oximeter Limits Test", "opts": ["Oxygen Limits Test", "Pulse Rate Test", "Pulse Amplitude Test", "a,b&C"], "c": 3, "exp": "الـ Oximeter Limits Test يشمل Oxygen Limits Test وPulse Rate Test وPulse Amplitude Test، أي a,b&c."},
+{"cat": "mcq", "n": 67, "q": "Are a series of steps that change the output of the simulator automatically.", "opts": ["Oxygen Limits Test", "Pulse Rate Test", "Pulse Amplitude Test", "Autosequences"], "c": 3, "exp": "الـ Autosequences هي سلسلة خطوات تغير خرج الـ simulator تلقائيًا."},
+{"cat": "mcq", "n": 68, "q": "If the tester is not to be used for more than a month,", "opts": ["remove it from charger", "keep it in charger", "get new charger", "call for new tester"], "c": 1, "exp": "إذا لن يُستخدم الـ tester لأكثر من شهر فالإجابة حسب ملف الـ PDF هي إبقاؤه في الـ charger (keep it in charger)."},
+{"cat": "mcq", "n": 69, "q": "is a breakthrough measurement that allows clinicians to noninvasively and continuously monitor levels of methemoglobin in the blood", "opts": ["SpHb", "SpMet", "SpCO", "Leak Test"], "c": 3, "exp": "الإجابة الصحيحة حسب ملف الـ PDF هي الاختيار الرابع (Leak Test)."},
+{"cat": "mcq", "n": 70, "q": "…………………. is an instrument to accurately and swiftly verify the performance of infusion devices.", "opts": ["Air Embolism", "Free Flow or Siphonage", "Infusion Pump Analyze", "a&b"], "c": 2, "exp": "الـ Infusion Pump Analyzer هو جهاز للتحقق بدقة وسرعة من أداء أجهزة الـ infusion."},
+{"cat": "mcq", "n": 71, "q": "most infusion devices incorporate detecting warnings and alarm systems including", "opts": ["air in tube", "excessive upstream pressure", "syringe empty", "a,b&c"], "c": 3, "exp": "معظم أجهزة الـ infusion تحتوي على أنظمة كشف وإنذار تشمل air in tube وexcessive upstream pressure وsyringe empty، أي a,b&c."},
+{"cat": "mcq", "n": 72, "q": "Air in the tubing can be dangerous to the patient if it gets into the blood as approximately 3-8mL of air per kg can cause cardiac arrest.", "opts": ["Air Embolism", "Free Flow or Siphonage", "Infusion Pump Analyze", "a&b"], "c": 0, "exp": "دخول الهواء إلى الدم عبر الأنابيب يسمى Air Embolism، وقد يسبب توقف القلب (cardiac arrest) عند حوالي 3-8 mL هواء لكل kg."},
+{"cat": "mcq", "n": 73, "q": "If the pump is higher than 300mm above the patient's heart, and the roller clamp is fully open on a basic gravity infusion set-up", "opts": ["Air Embolism", "Free Flow or Siphonage", "Infusion Pump Analyze", "a&b"], "c": 1, "exp": "هذه الحالة تسمى Free Flow or Siphonage، أي تدفق السائل بحرية بفعل الجاذبية عندما تكون المضخة أعلى من قلب المريض بأكثر من 300mm والـ roller clamp مفتوح بالكامل."},
+{"cat": "mcq", "n": 74, "q": "They vary in procedure and equipment but fundamentally, the aim is to measure the accuracy of the delivery volume and flow rate over a range of time periods, typically between....................", "opts": ["20 min and 2hour", "10 min and 2 hour", "20 min and 1 hour", "no correct answer"], "c": 0, "exp": "الهدف الأساسي هو قياس دقة حجم التوصيل ومعدل التدفق خلال فترات زمنية تتراوح عادةً بين 20 min و2 hour."},
+{"cat": "mcq", "n": 75, "q": "A Flow is calculated based on temperature difference between two points within the sensor, the greater the temperature difference the lower the flow", "opts": ["Volumetric", "Bubble tracking", "Mass", "Pressure based"], "c": 2, "exp": "الـ Mass flow يُحسب بناءً على فرق درجة الحرارة بين نقطتين داخل الـ sensor، وكلما زاد فرق الحرارة قل التدفق."},
+{"cat": "mcq", "n": 76, "q": "Flow calculated based on the displacement of an inserted air bubble into the flow sensor part. The greater the displacement, the greater the flow.", "opts": ["Volumetric", "Bubble tracking", "Mass", "Pressure based"], "c": 1, "exp": "الـ Bubble tracking يحسب التدفق من إزاحة فقاعة هواء مُدخلة في جزء الـ flow sensor، وكلما زادت الإزاحة زاد التدفق."},
+{"cat": "mcq", "n": 77, "q": "Flow calculated after a certain volume has been delivered. The greater the volume over a certain time, the greater the flow.", "opts": ["Volumetric", "Bubble tracking", "Mass", "Pressure based"], "c": 0, "exp": "الـ Volumetric flow يُحسب بعد توصيل حجم معين، وكلما زاد الحجم خلال زمن محدد زاد التدفق."},
+{"cat": "mcq", "n": 78, "q": "Flow is regulated within the flow sensor to a set line pressure. The greater the potential pressure built-up in the line, the greater the flow rate.", "opts": ["Volumetric", "Bubble tracking", "Mass", "Pressure based"], "c": 3, "exp": "الـ Pressure based flow يُضبط داخل الـ flow sensor على ضغط خط محدد، وكلما زاد الضغط المحتمل تراكمه في الخط زاد معدل التدفق."},
+{"cat": "mcq", "n": 79, "q": "Flow rate is calculated based on volume displaced by the syringe plunger over time", "opts": ["Volumetric", "Bubble tracking", "Mass", "Displacement of syringe plunger"], "c": 3, "exp": "يُحسب معدل التدفق هنا من الحجم الذي يزيحه مكبس الحقنة (Displacement of syringe plunger) عبر الزمن."},
+{"cat": "mcq", "n": 80, "q": "…………………. application of a high-frequency electric current to biological tissue as a means to cut, coagulate, desiccate, or fulgurate tissue", "opts": ["ECG", "ESU", "EMG", "EFG"], "c": 1, "exp": "الـ ESU (Electrosurgical Unit) هو تطبيق تيار كهربي عالي التردد على النسيج الحي لقطعه أو تجلطه أو تجفيفه أو حرقه."},
+{"cat": "mcq", "n": 81, "q": "Electrosurgery Modes………………..…", "opts": ["monopolar", "bipolar", "dipolar", "a&b"], "c": 3, "exp": "أوضاع الـ Electrosurgery هما monopolar وbipolar، أي a&b."},
+{"cat": "mcq", "n": 82, "q": "automate the testing and inspection of the output circuits and safety features of ESUs", "opts": ["ECG analyzer", "ESU analyzer", "EMG analyzer", "EFG analyzer"], "c": 1, "exp": "الـ ESU analyzer يقوم بأتمتة اختبار وفحص دوائر الخرج وخصائص الأمان في أجهزة الـ ESU."},
+{"cat": "mcq", "n": 83, "q": "……………… The Analyzer provides an effective method of attaching a resistive load to the ESU under test and displays the output directly in either watts or HF current of the applied ESU signal.", "opts": ["Generator Output Test", "Basic Contact Quality Monitor", "High frequency leakage test", "a&c"], "c": 0, "exp": "الـ Generator Output Test يوفر طريقة فعالة لتوصيل حمل مقاومي (resistive load) بالـ ESU قيد الاختبار وعرض الخرج مباشرةً بالـ watts أو HF current."},
+{"cat": "mcq", "n": 84, "q": "Perform this test on electrosurgical units without energizing the generator output. Do not connect the ESU active electrode to the Analyzer during this test.", "opts": ["Generator Output Test", "Basic Contact Quality Monitor", "High frequency leakage test", "a&c"], "c": 1, "exp": "يُجرى اختبار الـ Basic Contact Quality Monitor دون تنشيط خرج الـ generator ودون توصيل الـ active electrode بالـ Analyzer."},
+{"cat": "mcq", "n": 85, "q": "The ………… test circuit issues an alarm only if the patient loses contact with one or both of the two pads", "opts": ["Generator Output Test", "Basic Contact Quality Monitor", "High frequency leakage test", "a&c"], "c": 1, "exp": "دائرة اختبار الـ Basic Contact Quality Monitor تُصدر إنذارًا فقط إذا فقد المريض التلامس مع أحد الـ pads أو كليهما."},
+{"cat": "mcq", "n": 86, "q": "High frequency leakage test of electrosurgical generators is required as specified in the standard.", "opts": ["Generator Output Test", "Basic Contact Quality Monitor", "High frequency leakage test", "a&c"], "c": 2, "exp": "اختبار الـ High frequency leakage test لمولدات الـ electrosurgical مطلوب كما هو محدد في المعيار (standard)."},
+{"cat": "mcq", "n": 87, "q": "At frequencies exceeding ……… kHz, the electrical current has a tendency to stray Leading to decreased functionality and potential patient injury.", "opts": ["300", "200", "400", "250"], "c": 0, "exp": "عند ترددات تتجاوز 300 kHz يميل التيار الكهربي إلى التسرب مما يقلل الأداء وقد يسبب إصابة للمريض."},
+{"cat": "mcq", "n": 88, "q": "The Analyzer requires proper …………………… so that it does not overheat during operation.", "opts": ["ventilation", "test", "light", "patient"], "c": 0, "exp": "يحتاج الـ Analyzer إلى تهوية مناسبة (ventilation) حتى لا يسخن بشكل زائد أثناء التشغيل."},
+{"cat": "mcq", "n": 89, "q": "When To avoid severe electrical shock, …………………………………….before replacing fuses.", "opts": ["disconnect the power source", "switch on device", "don’t take action", "leave it"], "c": 0, "exp": "لتجنب الصدمة الكهربية الشديدة يجب فصل مصدر الطاقة (disconnect the power source) قبل استبدال الـ fuses."},
+{"cat": "mcq", "n": 90, "q": "……is a device dedicated to a various range of electrical safety tests in order to check that the device under test is in compliance with electrical safety requirements .", "opts": ["spo2", "ESU", "An Electrical safety analyzer", "ESU analyzer"], "c": 2, "exp": "الـ Electrical safety analyzer هو جهاز مخصص لمجموعة متنوعة من اختبارات السلامة الكهربية للتأكد من مطابقة الجهاز تحت الاختبار لمتطلبات السلامة."},
+{"cat": "mcq", "n": 91, "q": "The Analyzer does the following tests except ………..", "opts": ["Line (Mains) voltage", "Ground Wire (Earth) leakage", "Direct equipment leakage", "Basic(Wi-Fi) leakage"], "c": 3, "exp": "الـ Analyzer يجري اختبارات الـ Line (Mains) voltage وGround Wire (Earth) leakage وDirect equipment leakage، أما Basic(Wi-Fi) leakage فليس من اختباراته."},
+{"cat": "mcq", "n": 92, "q": "DUT_L1 meaning is………………..", "opts": ["test voltage", "device under test natural condition", "device under test live condition", "device under test"], "c": 2, "exp": "الرمز DUT_L1 يعني device under test live condition أي خط الـ live للجهاز تحت الاختبار."},
+{"cat": "mcq", "n": 93, "q": "DUT_L2 meaning is………………..", "opts": ["test voltage", "device under test natural condition", "device under test live condition", "device under"], "c": 1, "exp": "الرمز DUT_L2 يعني device under test natural condition أي الخط الـ neutral للجهاز تحت الاختبار، وهو يختلف عن L1 الذي يمثل الـ live."},
+{"cat": "mcq", "n": 94, "q": "The Analyzer can make resistance and low current measurements through its Point-to-Point function.", "opts": ["measuring leakage current", "measure resistance", "signal measure time", "making point to point measure"], "c": 3, "exp": "يجري الـ Analyzer قياسات المقاومة والتيار المنخفض من خلال وظيفة الـ Point-to-Point، أي making point to point measure."},
+{"cat": "mcq", "n": 95, "q": "The Analyzer can make true rms measurements", "opts": ["measuring leakage current", "measure resistance", "signal measure time", "making point to point measure"], "c": 0, "exp": "يستطيع الـ Analyzer إجراء قياسات true rms، وتُستخدم في قياس تيارات التسرب (leakage current)."},
+{"cat": "tf", "n": 1, "q": "Frequency is in henry", "opts": ["True", "False"], "c": 1, "exp": "العبارة خاطئة لأن التردد (Frequency) يُقاس بوحدة hertz وليس henry."},
+{"cat": "tf", "n": 2, "q": "DUT is device under calibration", "opts": ["True", "False"], "c": 1, "exp": "العبارة خاطئة لأن الـ DUT هو device under test وليس device under calibration."},
+{"cat": "tf", "n": 3, "q": "Digital multi-meters are now far more common due to their cost and precision", "opts": ["True", "False"], "c": 0, "exp": "العبارة صحيحة، فالـ Digital multi-meters أصبحت أكثر شيوعًا بكثير بسبب تكلفتها ودقتها."},
+{"cat": "tf", "n": 4, "q": "Time is displayed on oscilloscope from right to left vertically", "opts": ["True", "False"], "c": 1, "exp": "العبارة خاطئة لأن الزمن يُعرض على الـ oscilloscope من اليسار إلى اليمين (left to right) وليس من اليمين إلى اليسار."},
+{"cat": "tf", "n": 5, "q": "Volt appears on oscilloscope horizontally", "opts": ["True", "False"], "c": 1, "exp": "العبارة خاطئة لأن الذي يظهر أفقيًا على الـ oscilloscope هو الزمن (time) وليس الجهد (Volt)."},
+{"cat": "tf", "n": 6, "q": "Replace the batteries when the high battery indicator shows to prevent incorrect measurements", "opts": ["True", "False"], "c": 1, "exp": "العبارة خاطئة لأن البطاريات تُستبدل عندما يظهر مؤشر البطارية المنخفضة (low) وليس high، لمنع القياسات الخاطئة."},
+{"cat": "tf", "n": 7, "q": "Use the Product around explosive gas, vapor, or in damp or wet environments", "opts": ["True", "False"], "c": 1, "exp": "العبارة خاطئة، فلا يجوز استخدام الجهاز (don't use) حول الغازات أو الأبخرة المتفجرة أو في بيئات رطبة أو مبللة."},
+{"cat": "tf", "n": 8, "q": "The pulse oximeter component of the device is not intended to validate the SpO2 accuracy of pulse oximeter equipment.", "opts": ["True", "False"], "c": 0, "exp": "العبارة صحيحة، فمكون الـ pulse oximeter في الجهاز غير مخصص للتحقق من دقة الـ SpO2 في أجهزة الـ pulse oximeter."},
+{"cat": "tf", "n": 9, "q": "You can put fluid onto the Product surface. Fluid seepage into the electrical circuitry may cause the tester to fail.", "opts": ["True", "False"], "c": 1, "exp": "العبارة خاطئة، فلا يمكنك (can't) وضع سوائل على سطح الجهاز لأن تسربها إلى الدوائر الكهربية قد يتسبب في تعطل الـ tester."},
+{"cat": "tf", "n": 10, "q": "Pressure Gauge: This test causes the system to rise to the Set point pressure, which was defined when the auto sequence was edited.", "opts": ["True", "False"], "c": 1, "exp": "العبارة خاطئة لأن الاختبار المقصود هو Pressure source وليس Pressure Gauge."},
+{"cat": "tf", "n": 11, "q": "Apply more than the rated voltage, between the terminals or between each terminal and earth ground", "opts": ["True", "False"], "c": 1, "exp": "العبارة خاطئة، فيجب ألا (don't) تطبق جهدًا أعلى من الجهد المقنن بين الأطراف أو بين كل طرف والأرضي (earth ground)."},
+{"cat": "tf", "n": 12, "q": "Do not use the Product if device is damaged.", "opts": ["True", "False"], "c": 0, "exp": "العبارة صحيحة، فلا يجوز استخدام الجهاز إذا كان تالفًا (damaged)."},
+{"cat": "tf", "n": 13, "q": "Do not Measure a known voltage first to make sure that the Product operates correctly", "opts": ["True", "False"], "c": 1, "exp": "العبارة خاطئة، فيجب أن تقيس (measure) جهدًا معلومًا أولًا للتأكد من أن الجهاز يعمل بشكل صحيح."}
+];
+const ORDER=ALL_ORDER.filter(k=>ALL.some(q=>q.cat===k));
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+let curCat='all', questions=[], answered=0, score=0, wrong=0;
+
+function pool(){return ALL.filter(q=>curCat==='all'||q.cat===curCat);}
+function refreshCount(){document.getElementById('qCount').textContent=pool().length;}
+function selCat(cat,btn){
+  curCat=cat;
+  document.querySelectorAll('#catGroup .filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');refreshCount();
+}
+function buildCats(){
+  const g=document.getElementById('catGroup');g.innerHTML='';
+  const mk=(label,cat,active)=>{
+    const b=document.createElement('button');
+    b.className='filter-btn'+(active?' active':'');
+    b.textContent=label;
+    b.onclick=function(){selCat(cat,b);};
+    g.appendChild(b);
+  };
+  mk('📚 الكل ('+ALL.length+')','all',true);
+  ORDER.forEach(k=>mk(CATS[k]+' ('+ALL.filter(q=>q.cat===k).length+')',k,false));
+}
+function startQuiz(){
+  questions=pool().map((q,k)=>({q,k})).sort((a,b)=>{
+    const d=ORDER.indexOf(a.q.cat)-ORDER.indexOf(b.q.cat);
+    return d||a.k-b.k;
+  }).map(x=>x.q);
+  answered=0;score=0;wrong=0;
+  document.getElementById('startScreen').style.display='none';
+  document.getElementById('resultsBox').style.display='none';
+  document.getElementById('quizWrapper').style.display='block';
+  document.getElementById('stickyBar').style.display='block';
+  window.scrollTo(0,0);
+  updateSticky();renderCards();
+}
+function mkHdr(txt){
+  const d=document.createElement('div');d.className='sec-hdr';
+  d.innerHTML='<div class="line"></div><div class="lbl">'+txt+'</div><div class="line r"></div>';
+  return d;
+}
+function renderCards(){
+  const c=document.getElementById('cardsContainer');c.innerHTML='';
+  let last=null;
+  questions.forEach((q,i)=>{
+    if(q.cat!==last){c.appendChild(mkHdr(CATS[q.cat]));last=q.cat;}
+    const card=document.createElement('div');
+    card.className='q-card';card.id='card-'+i;
+    card.style.animationDelay=Math.min(i*.018,.5)+'s';
+    const oh=q.opts.map((o,li)=>'<button class="opt" data-orig="'+li+'" data-letter="'+L[li]+'" onclick="checkAns('+i+','+li+','+q.c+')">'+esc(o)+'</button>').join('');
+    card.innerHTML='<div class="q-header"><div class="q-num">'+PFX[q.cat]+q.n+'</div><div class="cat-tag">'+CATS[q.cat]+'</div><div class="type-tag">'+TYPELBL[q.cat]+'</div></div><div class="q-text">'+esc(q.q)+'</div>'+(q.img?'<img class="q-img" src="'+q.img+'" alt="">':'')+'<div class="opts" id="opts-'+i+'">'+oh+'</div><div class="q-feedback" id="fb-'+i+'"></div>';
+    c.appendChild(card);
+  });
+  document.getElementById('submitBtn').disabled=true;
+}
+function checkAns(qi,chosen,correct){
+  const od=document.getElementById('opts-'+qi);
+  if(od.querySelector('.correct,.wrong'))return;
+  const ok=chosen===correct;
+  Array.from(od.querySelectorAll('.opt')).forEach(b=>{
+    b.disabled=true;
+    if(+b.dataset.orig===correct)b.classList.add('correct');
+    else if(+b.dataset.orig===chosen&&!ok)b.classList.add('wrong');
+  });
+  const fb=document.getElementById('fb-'+qi);
+  fb.style.display='block';fb.className='q-feedback '+(ok?'correct':'wrong');
+  fb.dir='auto';fb.textContent=(ok?'✅ صح! ':'❌ غلط. ')+questions[qi].exp;
+  document.getElementById('card-'+qi).classList.add(ok?'answered-correct':'answered-wrong');
+  if(ok)score++;else wrong++;
+  answered++;updateSticky();
+  if(answered===questions.length){
+    document.getElementById('submitBtn').disabled=false;
+    setTimeout(()=>document.getElementById('submitBtn').scrollIntoView({behavior:'smooth',block:'center'}),400);
+  }
+}
+function updateSticky(){
+  const t=questions.length,pct=answered>0?Math.round(score/answered*100):0;
+  document.getElementById('sNum').textContent=answered+'/'+t+' أجبت';
+  document.getElementById('sC').textContent='✅ '+score;
+  document.getElementById('sW').textContent='❌ '+wrong;
+  document.getElementById('sP').textContent='📊 '+pct+'%';
+  document.getElementById('sFill').style.width=(t>0?Math.round(answered/t*100):0)+'%';
+}
+function showResults(){
+  const t=questions.length,pct=Math.round(score/t*100);
+  document.getElementById('rScore').textContent=score;
+  document.getElementById('rTotal').textContent=t;
+  document.getElementById('rC').textContent=score;
+  document.getElementById('rW').textContent=wrong;
+  document.getElementById('rP').textContent=pct+'%';
+  document.getElementById('ringFg').style.strokeDashoffset=402;
+  setTimeout(()=>{document.getElementById('ringFg').style.strokeDashoffset=402-(402*pct/100);},100);
+  document.getElementById('rMsg').textContent=pct>=90?'🌟 Excellent! أنت متقن!':pct>=75?'👏 Very Good! مجهود رائع!':pct>=60?'👍 Good! راجع الغلط!':'📚 تحتاج مراجعة — إنت قادر!';
+  const rev=document.getElementById('reviewDiv');rev.innerHTML='<h3>📋 مراجعة الإجابات الغلط</h3>';
+  let hw=false;
+  questions.forEach((q,i)=>{
+    const card=document.getElementById('card-'+i);
+    if(card&&card.classList.contains('answered-wrong')){
+      hw=true;
+      const d=document.createElement('div');d.className='rev-item wrong';
+      d.innerHTML='<div class="rt">'+PFX[q.cat]+q.n+': '+esc(q.q)+'</div><div>✅ '+esc(q.opts[q.c])+'</div><div class="exp" dir="auto">'+esc(q.exp)+'</div>';
+      rev.appendChild(d);
+    }
+  });
+  if(!hw)rev.innerHTML='<h3>🎉 مفيش إجابات غلط، ممتاز!</h3>';
+  const rb=document.getElementById('resultsBox');
+  rb.style.display='block';
+  rb.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function goHome(){
+  document.getElementById('quizWrapper').style.display='none';
+  document.getElementById('resultsBox').style.display='none';
+  document.getElementById('stickyBar').style.display='none';
+  document.getElementById('startScreen').style.display='block';
+  window.scrollTo(0,0);
+}
+buildCats();refreshCount();
+</script>
+</body>
+</html>
